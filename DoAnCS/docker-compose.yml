@@ -1,0 +1,38 @@
+services:
+  sqlserver:
+    build:
+      context: ./db
+      dockerfile: Dockerfile.sql
+    container_name: sqlserver
+    environment:
+      SA_PASSWORD: "StrongPassword@123"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+      - ./db:/backup
+
+  webbanhang:
+    container_name: webbanhang
+    build:
+      context: WedBanHang
+      dockerfile: Dockerfile.dev
+    depends_on:
+      - sqlserver
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: >
+        Server=sqlserver,1433;
+        Database=TechnologyShop;
+        User Id=sa;
+        Password=StrongPassword@123;
+        TrustServerCertificate=True
+    volumes:
+      - ./WedBanHang:/app
+      - ./uploads/avatars:/app/wwwroot/images/avatars
+
+volumes:
+  sql_data:
